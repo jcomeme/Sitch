@@ -7,13 +7,34 @@ public final class ArrowAnnotation: TwoPointAnnotation {
     public var style: ArrowStyle = .tapered
     public var doubleHeaded = false
 
+    /// Skitch-style: the arrow fattens as it gets longer. `strokeWidth` is the width
+    /// at `referenceLength`; the scale is clamped so tiny/huge arrows stay sane.
+    public static let referenceLength: CGFloat = 150
+    public static let minScale: CGFloat = 0.5
+    public static let maxScale: CGFloat = 4.0
+
+    /// Width actually used for drawing, derived from the current length.
+    public var effectiveWidth: CGFloat {
+        let len = (b - a).length
+        let scale = clamp(len / Self.referenceLength, Self.minScale, Self.maxScale)
+        return max(2, strokeWidth * scale)
+    }
+
+    override public var bounds: CGRect {
+        CGRect(corner: a, b).inflated(by: effectiveWidth * 1.6 + 4)
+    }
+
+    override public func hitTest(_ p: CGPoint) -> Bool {
+        distanceToSegment(p, a, b) <= max(7, effectiveWidth * 0.9)
+    }
+
     override public func render(_ ctx: CGContext, _ rc: RenderContext) {
         let v = b - a
         let len = v.length
         if len < 2 { return }
         let dir = v / len
         let perp = CGVector(dx: -dir.dy, dy: dir.dx)
-        let w = max(2, strokeWidth)
+        let w = effectiveWidth
 
         // Head scales with arrow length (a short arrow keeps a proportionate head),
         // bounded by the stroke width so extremes stay sane.
