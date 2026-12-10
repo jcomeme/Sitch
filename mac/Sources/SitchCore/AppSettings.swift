@@ -38,6 +38,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     // -- Editor defaults --------------------------------------------------------
     public var defaultColor = "#FF3366"
     public var arrowWidth: Double = 20
+    /// New arrows fatten with length (Skitch-style). Mac-only; off keeps the fixed width.
+    public var arrowScalesWithLength = false
     public var shapeWidth: Double = 6
     public var penWidth: Double = 6
     public var highlightWidth: Double = 26
@@ -78,6 +80,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         editorHeight = v(.editorHeight, d.editorHeight)
         defaultColor = v(.defaultColor, d.defaultColor)
         arrowWidth = v(.arrowWidth, d.arrowWidth)
+        arrowScalesWithLength = v(.arrowScalesWithLength, d.arrowScalesWithLength)
         shapeWidth = v(.shapeWidth, d.shapeWidth)
         penWidth = v(.penWidth, d.penWidth)
         highlightWidth = v(.highlightWidth, d.highlightWidth)

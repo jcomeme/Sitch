@@ -6,15 +6,19 @@ public enum ArrowStyle: String, CaseIterable, Sendable { case tapered, filled, o
 public final class ArrowAnnotation: TwoPointAnnotation {
     public var style: ArrowStyle = .tapered
     public var doubleHeaded = false
+    /// Skitch-style: the arrow fattens as it gets longer, `strokeWidth` being the width at
+    /// `referenceLength`. Captured per arrow at creation so toggling the setting never
+    /// restyles arrows already drawn; off by default (the original fixed-width arrow).
+    public var scalesWithLength = false
 
-    /// Skitch-style: the arrow fattens as it gets longer. `strokeWidth` is the width
-    /// at `referenceLength`; the scale is clamped so tiny/huge arrows stay sane.
+    // Scale is clamped so tiny/huge arrows stay sane.
     public static let referenceLength: CGFloat = 150
     public static let minScale: CGFloat = 0.5
     public static let maxScale: CGFloat = 4.0
 
     /// Width actually used for drawing, derived from the current length.
     public var effectiveWidth: CGFloat {
+        guard scalesWithLength else { return max(2, strokeWidth) }
         let len = (b - a).length
         let scale = clamp(len / Self.referenceLength, Self.minScale, Self.maxScale)
         return max(2, strokeWidth * scale)
@@ -148,7 +152,7 @@ public final class ArrowAnnotation: TwoPointAnnotation {
 
     override public func clone() -> Annotation {
         let c = ArrowAnnotation()
-        c.a = a; c.b = b; c.style = style; c.doubleHeaded = doubleHeaded
+        c.a = a; c.b = b; c.style = style; c.doubleHeaded = doubleHeaded; c.scalesWithLength = scalesWithLength
         return copyStyle(into: c)
     }
 }

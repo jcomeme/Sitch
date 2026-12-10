@@ -307,6 +307,9 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let arrow = numberField(s.arrowWidth, 1...200) { [weak self] v in
             self?.app.settings.arrowWidth = v; self?.app.saveSettings()
         }
+        let scaleArrow = checkbox("Scale arrow width with length (Skitch-style)", s.arrowScalesWithLength) { [weak self] on in
+            self?.app.settings.arrowScalesWithLength = on; self?.app.saveSettings()
+        }
         let text = numberField(s.textSize, 6...300) { [weak self] v in
             self?.app.settings.textSize = v; self?.app.saveSettings()
         }
@@ -327,6 +330,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         return page([
             section("Tools"), remember,
             row("Arrow width (px)", arrow),
+            scaleArrow,
+            note("Longer arrows draw thicker. Arrow width becomes the width at 150 px long. Applies to arrows drawn from now on."),
             row("Text size (pt)", text),
             section("Spotlight"), dimRow,
             note("How much everything outside a spotlight is dimmed."),

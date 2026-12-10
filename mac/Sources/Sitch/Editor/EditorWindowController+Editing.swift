@@ -14,6 +14,7 @@ extension EditorWindowController: NSTextViewDelegate, NSTextFieldDelegate {
         case .arrow:
             let ar = ArrowAnnotation()
             ar.style = arrowStyle; ar.doubleHeaded = arrowDouble; ar.strokeWidth = CGFloat(s.arrowWidth)
+            ar.scalesWithLength = s.arrowScalesWithLength
             a = ar
         case .line:
             a = LineAnnotation(); a.strokeWidth = CGFloat(s.shapeWidth)
